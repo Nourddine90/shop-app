@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحة محل</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:20px}
+h1{color:#25D366;text-align:center}
+.info{text-align:center;color:#ccc;line-height:1.9}
+.btns{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.btns a{background:#222;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;border:1px solid #25D366}
+.item{display:flex;justify-content:space-between;align-items:center;background:#1c1c1c;padding:14px;border-radius:12px;margin:10px 0}
+.qty button{background:#25D366;border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px}
+.qty span{margin:0 10px;font-size:18px}
+#order{display:block;background:#25D366;color:#fff;text-align:center;padding:16px;border-radius:12px;text-decoration:none;font-size:18px;margin-top:20px}
+</style>
+</head>
+<body>
+<h1 id="shopName"></h1>
+<div class="info" id="info"></div>
+<div class="btns">
+<a id="call">اتصال</a>
+<a id="map" target="_blank">الموقع في الخريطة</a>
+</div>
+<div id="menu"></div>
+<a id="order" target="_blank">إرسال الطلب بواتساب</a>
+<script>
+// ===== CONFIG: غيّر هذا القسم فقط لكل محل =====
+const SHOP = {
+  name: "سناك تجريبي",
+  phone: "212600000000",
+  address: "الدار البيضاء، حي تجريبي",
+  hours: "كل يوم من 10 صباحًا إلى 11 ليلًا",
+  mapLink: "https://maps.google.com/?q=Casablanca",
+  items: [
+    {name:"طاكوس دجاج", price:25},
+    {name:"بيتزا صغيرة", price:30},
+    {name:"عصير برتقال", price:15},
+    {name:"بطاطس مقلية", price:10}
+  ]
+};
+// ===== نهاية CONFIG: لا تلمس ما تحت =====
+document.title = SHOP.name;
+shopName.textContent = SHOP.name;
+info.innerHTML = SHOP.address + "<br>" + SHOP.hours;
+call.href = "tel:+" + SHOP.phone;
+map.href = SHOP.mapLink;
+const cart = SHOP.items.map(()=>0);
+function render(){
+  menu.innerHTML = "";
+  SHOP.items.forEach((it,i)=>{
+    const d=document.createElement("div"); d.className="item";
+    d.innerHTML = "<div>"+it.name+"<br>"+it.price+" درهم</div>"+
+      '<div class="qty"><button onclick="chg('+i+',-1)">-</button><span>'+cart[i]+
+      '</span><button onclick="chg('+i+',1)">+</button></div>';
+    menu.appendChild(d);
+  });
+  let total=0, lines=[];
+  SHOP.items.forEach((it,i)=>{ if(cart[i]>0){ total+=cart[i]*it.price;
+    lines.push(it.name+" x"+cart[i]+" = "+(cart[i]*it.price)+" درهم"); }});
+  const msg = lines.length ? "طلب جديد:\n"+lines.join("\n")+"\nالمجموع: "+total+" درهم"
+                           : "مرحبًا، أريد الاستفسار";
+  order.href = "https://wa.me/"+SHOP.phone+"?text="+encodeURIComponent(msg);
+  order.textContent = lines.length ? "إرسال الطلب: "+total+" درهم" : "إرسال الطلب بواتساب";
+}
+function chg(i,d){ cart[i]=Math.max(0,cart[i]+d); render(); }
+render();
+</script>
+</body>
+</html>
